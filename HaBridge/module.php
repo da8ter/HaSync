@@ -459,10 +459,38 @@ class HaBridge extends IPSModule
         
         $json = json_encode($packet);
         if ($json === false) {
-            $this->SendDebug('BroadcastStateUpdate', 'JSON Encode failed: ' . json_last_error_msg(), 0);
+            $errCode = json_last_error();
+            $msg = 'EntityID=' . $entityId . ' JSON Encode failed: ' . json_last_error_msg();
+            if ($errCode === JSON_ERROR_UTF8) {
+                $path = $this->FindFirstInvalidUtf8Path($packet);
+                if ($path !== null && $path !== '') {
+                    $msg .= ' Path=' . $path;
+                }
+            }
+            $this->SendDebug('BroadcastStateUpdate', $msg, 0);
             return;
         }
         $this->SendDataToChildren($json);
+    }
+
+    protected function FindFirstInvalidUtf8Path($value, string $path = ''): ?string
+    {
+        if (is_string($value)) {
+            if (@preg_match('//u', $value) !== 1) {
+                return $path;
+            }
+            return null;
+        }
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $p = $path === '' ? (string)$k : $path . '.' . $k;
+                $r = $this->FindFirstInvalidUtf8Path($v, $p);
+                if ($r !== null) {
+                    return $r;
+                }
+            }
+        }
+        return null;
     }
 
     protected function LoadEntityStateCache(): array
@@ -1036,7 +1064,7 @@ class HaBridge extends IPSModule
     </style>
 
     <div class="hasync-row">
-        <i class="fa-kit fa-network-wired"></i>
+        <i class="fa-light fa-network-wired"></i>
         <h2 style="margin:0;">HaBridge Diagnostics</h2>
     </div>
 
@@ -1051,7 +1079,7 @@ class HaBridge extends IPSModule
 
     <div class="hasync-list">
         <div class="hasync-row" style="margin-top:12px;">
-            <i class="fa-kit fa-list"></i>
+            <i class="fa-light fa-list"></i>
             <div style="font-weight:600;">Cache Entries</div>
             <span id="count" class="hasync-badge">0</span>
         </div>
