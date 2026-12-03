@@ -1349,21 +1349,21 @@ class HaMultiEntityDevice extends IPSModule
         if (isset($map[$haIcon]) && is_string($map[$haIcon])) {
             return $map[$haIcon];
         }
-        // 2) Legacy fallback mapping for common icons
+        // 2) Rückfall für häufige Icons (Font-Awesome-Namen wie in ha_icons.json)
         $legacy = [
-            'mdi:lightbulb' => 'Bulb',
-            'mdi:lightbulb-outline' => 'Bulb',
-            'mdi:power-socket-eu' => 'Power',
-            'mdi:toggle-switch' => 'Power',
-            'mdi:thermometer' => 'Temperature',
-            'mdi:water-percent' => 'Drops',
-            'mdi:brightness-6' => 'Sun',
-            'mdi:gauge' => 'Gauge',
-            'mdi:home' => 'House',
-            'mdi:door' => 'Door',
-            'mdi:window-open' => 'Window',
-            'mdi:motion-sensor' => 'Motion',
-            'mdi:shield-check' => 'Shield'
+            'mdi:lightbulb' => 'lightbulb',
+            'mdi:lightbulb-outline' => 'lightbulb',
+            'mdi:power-socket-eu' => 'plug',
+            'mdi:toggle-switch' => 'toggle-on',
+            'mdi:thermometer' => 'temperature-half',
+            'mdi:water-percent' => 'droplet',
+            'mdi:brightness-6' => 'sun',
+            'mdi:gauge' => 'gauge',
+            'mdi:home' => 'house',
+            'mdi:door' => 'door-closed',
+            'mdi:window-open' => 'window-restore',
+            'mdi:motion-sensor' => 'person-walking',
+            'mdi:shield-check' => 'shield-check'
         ];
         return $legacy[$haIcon] ?? '';
     }
