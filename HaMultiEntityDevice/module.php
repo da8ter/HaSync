@@ -1154,7 +1154,7 @@ class HaMultiEntityDevice extends IPSModule
 
     /**
      * Schalter für die schaltbaren Domänen; der Schalter kennt nur ICON_TRUE, ICON_FALSE, USE_ICON_FALSE,
-     * GLOW_COLOR, GLOW_INTENSITY und USAGE_TYPE (Symcon lehnt z. B. CAPTION_ON ab).
+     * GLOW_COLOR, GLOW_INTENSITY und USAGE_TYPE (zukünftige Symcon-Versionen lehnen z. B. CAPTION_ON ab).
      */
     protected function CreateBooleanPresentation(string $entityDomain, bool $editable): array
     {
