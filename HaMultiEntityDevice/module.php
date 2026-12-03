@@ -277,7 +277,7 @@ class HaMultiEntityDevice extends IPSModule
                 $isIncomplete = false;
                 if ($hasCustom && isset($custom['PRESENTATION']) && $custom['PRESENTATION'] === '{3319437D-7CDE-699D-750A-3C6A3841FA75}') {
                     // Consider it incomplete if OPTIONS are missing for a binary_sensor Value presentation
-                    if ($entityDomain === 'binary_sensor' && (!isset($custom['OPTIONS']) || !is_array($custom['OPTIONS']) || empty($custom['OPTIONS']))) {
+                    if ($entityDomain === 'binary_sensor' && $this->PresentationOptionsEmpty($custom)) {
                         $isIncomplete = true;
                     }
                 }
@@ -290,24 +290,7 @@ class HaMultiEntityDevice extends IPSModule
                         $this->SendDebug('ApplyChanges', 'Binary sensor without device_class -> using generic An/Aus options', 0);
                         $presentation = [
                             'PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}',
-                            'OPTIONS' => [
-                                [
-                                    'Value' => false,
-                                    'Caption' => $this->Translate('Off'),
-                                    'IconActive' => false,
-                                    'IconValue' => '',
-                                    'ColorActive' => false,
-                                    'ColorValue' => -1
-                                ],
-                                [
-                                    'Value' => true,
-                                    'Caption' => $this->Translate('On'),
-                                    'IconActive' => false,
-                                    'IconValue' => '',
-                                    'ColorActive' => false,
-                                    'ColorValue' => -1
-                                ]
-                            ]
+                            'OPTIONS' => $this->OnOffOptions()
                         ];
                     }
                     $this->SendDebug('ApplyChanges', 'Setting presentation for ' . $entityId . ' (' . $entityDomain . '): ' . json_encode($presentation), 0);
@@ -316,8 +299,7 @@ class HaMultiEntityDevice extends IPSModule
                     if (isset($presForIPS['ICON'])) {
                         unset($presForIPS['ICON']);
                     }
-                    // Some environments do not accept Presentation on BOOLEAN variables -> guard
-                    if ($varType !== VARIABLETYPE_BOOLEAN && is_array($presForIPS)) {
+                    if (is_array($presForIPS)) {
                         @IPS_SetVariableCustomPresentation($varId, $presForIPS);
                     }
                     // Set icon right away if presentation suggests one and none is set yet
@@ -632,7 +614,7 @@ class HaMultiEntityDevice extends IPSModule
             $hasCustom = !empty($custom);
             $isIncomplete = false;
             if ($hasCustom && isset($custom['PRESENTATION']) && $custom['PRESENTATION'] === '{3319437D-7CDE-699D-750A-3C6A3841FA75}') {
-                if (!isset($custom['OPTIONS']) || !is_array($custom['OPTIONS']) || empty($custom['OPTIONS'])) {
+                if ($this->PresentationOptionsEmpty($custom)) {
                     $isIncomplete = true;
                 }
             }
@@ -642,10 +624,7 @@ class HaMultiEntityDevice extends IPSModule
                 if (empty($p)) {
                     $p = [
                         'PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}',
-                        'OPTIONS' => [
-                            [ 'Value' => false, 'Caption' => $this->Translate('Off'), 'IconActive' => false, 'IconValue' => '', 'ColorActive' => false, 'ColorValue' => -1 ],
-                            [ 'Value' => true,  'Caption' => $this->Translate('On'),  'IconActive' => false, 'IconValue' => '', 'ColorActive' => false, 'ColorValue' => -1 ]
-                        ]
+                        'OPTIONS' => $this->OnOffOptions()
                     ];
                 }
                 // Remove ICON and other unsupported keys before setting presentation
@@ -653,9 +632,7 @@ class HaMultiEntityDevice extends IPSModule
                 if (isset($presForIPS['ICON'])) {
                     unset($presForIPS['ICON']);
                 }
-                // IPS expects OPTIONS as array, not JSON string
-                // Some environments do not accept Presentation on BOOLEAN variables -> guard
-                if ($varInfo['VariableType'] !== VARIABLETYPE_BOOLEAN && is_array($presForIPS)) {
+                if (is_array($presForIPS)) {
                     @IPS_SetVariableCustomPresentation($varId, $presForIPS);
                 }
                 // Icon only if none set
@@ -1076,10 +1053,7 @@ class HaMultiEntityDevice extends IPSModule
                     // Generic labels even without device_class
                     $presentation = [
                         'PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}',
-                        'OPTIONS' => [
-                            [ 'Value' => false, 'Caption' => $this->Translate('Off'), 'IconActive' => false, 'IconValue' => '', 'ColorActive' => false, 'ColorValue' => -1 ],
-                            [ 'Value' => true,  'Caption' => $this->Translate('On'),  'IconActive' => false, 'IconValue' => '', 'ColorActive' => false, 'ColorValue' => -1 ]
-                        ]
+                        'OPTIONS' => $this->OnOffOptions()
                     ];
                 }
                 $editable = false;
@@ -1194,6 +1168,23 @@ class HaMultiEntityDevice extends IPSModule
         return $presentation;
     }
 
+    /** Generische An/Aus-Beschriftung der Wertanzeige; Symcon nimmt OPTIONS nur als JSON-String. */
+    private function OnOffOptions(): string
+    {
+        $option = fn(bool $value, string $caption): array => [
+            'Value' => $value, 'Caption' => $this->Translate($caption), 'IconActive' => false, 'IconValue' => '',
+            'ColorActive' => false, 'ColorValue' => -1
+        ];
+        return json_encode([$option(false, 'Off'), $option(true, 'On')], JSON_UNESCAPED_UNICODE);
+    }
+
+    /** OPTIONS einer gespeicherten Darstellung sind ein JSON-String; true, wenn darin keine Einträge stehen. */
+    private function PresentationOptionsEmpty(array $presentation): bool
+    {
+        $options = is_string($presentation['OPTIONS'] ?? null) ? json_decode($presentation['OPTIONS'], true) : null;
+        return !is_array($options) || $options === [];
+    }
+
     protected function CreateBinarySensorPresentationByDeviceClass(array $attributes): array
     {
         $deviceClass = isset($attributes['device_class']) ? (string)$attributes['device_class'] : '';
@@ -1256,7 +1247,7 @@ class HaMultiEntityDevice extends IPSModule
         ];
         return [
             'PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}',
-            'OPTIONS'      => $options,
+            'OPTIONS'      => json_encode($options, JSON_UNESCAPED_UNICODE), // Symcon nimmt OPTIONS nur als JSON-String
             'ICON'         => $icon
         ];
     }

@@ -1457,7 +1457,7 @@ protected function DetermineVariableType(
         ];
         return [
             'PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}', // Value
-            'OPTIONS'      => $options,
+            'OPTIONS'      => json_encode($options, JSON_UNESCAPED_UNICODE), // Symcon nimmt OPTIONS nur als JSON-String
             'ICON'         => $icon
         ];
     }
