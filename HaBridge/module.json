@@ -2,7 +2,7 @@
     "id": "{B8A9C2D1-4E5F-6789-ABCD-123456789ABC}",
     "name": "HaBridge",
     "type": 2,
-    "vendor": "Stephan Sprick",
+    "vendor": "",
     "aliases": [],
     "parentRequirements": [
         "{043EA491-0325-4ADD-8FC2-A30C8EEB4D3F}"
