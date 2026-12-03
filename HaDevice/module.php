@@ -1375,7 +1375,7 @@ protected function DetermineVariableType(
     /**
      * Schalter für die schaltbaren Domänen (light, switch, input_boolean), sonst Wertanzeige.
      * Der Schalter kennt nur ICON_TRUE, ICON_FALSE, USE_ICON_FALSE, GLOW_COLOR, GLOW_INTENSITY und
-     * USAGE_TYPE; Symcon 10.0 lehnt andere Parameter (z. B. CAPTION_ON) ab und setzt dann keine Darstellung.
+     * USAGE_TYPE; Symcon lehnt andere Parameter (z. B. CAPTION_ON) ab und setzt dann keine Darstellung.
      */
     protected function CreateBooleanPresentation(string $entityDomain, bool $editable): array
     {
