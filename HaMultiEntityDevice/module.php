@@ -1374,9 +1374,10 @@ class HaMultiEntityDevice extends IPSModule
         if ($cache !== null) {
             return $cache;
         }
-        $file = __DIR__ . '/assets/ha_icons.json';
+        // Die Zuordnung liegt einmal für die Bibliothek bei HaDevice; HaMultiEntityDevice hat keinen assets-Ordner.
+        $file = __DIR__ . '/../HaDevice/assets/ha_icons.json';
         if (!file_exists($file)) {
-            $this->SendDebug('IconMap', 'assets/ha_icons.json not found', 0);
+            $this->SendDebug('IconMap', 'HaDevice/assets/ha_icons.json not found', 0);
             $cache = [];
             return $cache;
         }
