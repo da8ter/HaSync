@@ -513,10 +513,7 @@ class HaDevice extends IPSModule
             } elseif ($varType === VARIABLETYPE_BOOLEAN) {
                 // Use presentation from DetermineVariableType or default
                 $defaultPresentation = !empty($presentation) ? $presentation : [
-                    // VARIABLE_PRESENTATION_SWITCH
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $this->Translate('On'),
-                    'CAPTION_OFF' => $this->Translate('Off')
+                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}' // Schalter
                 ];
             } else {
                 $defaultPresentation = $presentation;
@@ -1376,63 +1373,20 @@ protected function DetermineVariableType(
     }
     
     /**
-     * Create modern boolean presentation based on entity domain
+     * Schalter für die schaltbaren Domänen (light, switch, input_boolean), sonst Wertanzeige.
+     * Der Schalter kennt nur ICON_TRUE, ICON_FALSE, USE_ICON_FALSE, GLOW_COLOR, GLOW_INTENSITY und
+     * USAGE_TYPE; Symcon 10.0 lehnt andere Parameter (z. B. CAPTION_ON) ab und setzt dann keine Darstellung.
      */
     protected function CreateBooleanPresentation(string $entityDomain, bool $editable): array
     {
-        $presentation = [];
-        
-        // Use different presentations based on entity domain
-        switch ($entityDomain) {
-            case 'light':
-                $presentation = [
-                    // VARIABLE_PRESENTATION_SWITCH
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $this->Translate('On'),
-                    'CAPTION_OFF' => $this->Translate('Off'),
-                    'ICON_ON' => 'Bulb',
-                    'ICON_OFF' => 'Bulb'
-                ];
-                break;
-                
-            case 'switch':
-                $presentation = [
-                    // VARIABLE_PRESENTATION_SWITCH
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $this->Translate('On'),
-                    'CAPTION_OFF' => $this->Translate('Off'),
-                    'ICON_ON' => 'Power',
-                    'ICON_OFF' => 'Power'
-                ];
-                break;
-                
-            case 'input_boolean':
-                $presentation = [
-                    // VARIABLE_PRESENTATION_SWITCH
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $this->Translate('True'),
-                    'CAPTION_OFF' => $this->Translate('False'),
-                    'ICON_ON' => 'Information',
-                    'ICON_OFF' => 'Information'
-                ];
-                break;
-                
-            case 'binary_sensor':
-            case 'device_tracker':
-            case 'automation':
-            default:
-                // Use toggle display for read-only sensors
-                $presentation = [
-                    // VARIABLE_PRESENTATION_SWITCH
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $entityDomain === 'device_tracker' ? $this->Translate('Home') : $this->Translate('Active'),
-                    'CAPTION_OFF' => $entityDomain === 'device_tracker' ? $this->Translate('Away') : $this->Translate('Inactive'),
-                    'ICON_ON' => $entityDomain === 'device_tracker' ? 'House' : 'Information',
-                    'ICON_OFF' => $entityDomain === 'device_tracker' ? 'Door' : 'Information'
-                ];
-                break;
+        $presentation = ['PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}']; // Wertanzeige
+        if (in_array($entityDomain, ['light', 'switch', 'input_boolean'], true)) {
+            $presentation = ['PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}']; // Schalter
+            if ($entityDomain === 'light') {
+                $presentation['ICON_TRUE'] = 'lightbulb';
+            }
         }
-        
+
         $this->SendDebug('Boolean Presentation Created', "Domain: $entityDomain, Editable: " . ($editable ? 'Yes' : 'No') . ', Presentation: ' . json_encode($presentation), 0);
         return $presentation;
     }

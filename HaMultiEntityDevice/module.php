@@ -1178,31 +1178,20 @@ class HaMultiEntityDevice extends IPSModule
         return [$varType, $convertedValue, $profile, $editable, $presentation];
     }
 
+    /**
+     * Schalter für die schaltbaren Domänen; der Schalter kennt nur ICON_TRUE, ICON_FALSE, USE_ICON_FALSE,
+     * GLOW_COLOR, GLOW_INTENSITY und USAGE_TYPE (Symcon 10.0 lehnt z. B. CAPTION_ON ab).
+     */
     protected function CreateBooleanPresentation(string $entityDomain, bool $editable): array
     {
-        if (!$editable) {
-            return ['PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}'];
+        if (!$editable || !in_array($entityDomain, ['light', 'switch', 'input_boolean'], true)) {
+            return ['PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}']; // Wertanzeige
         }
-        switch ($entityDomain) {
-            case 'light':
-                return [
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $this->Translate('On'),
-                    'CAPTION_OFF' => $this->Translate('Off'),
-                    'ICON_ON' => 'Bulb',
-                    'ICON_OFF' => 'Bulb'
-                ];
-            case 'switch':
-            case 'input_boolean':
-                return [
-                    'PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}',
-                    'CAPTION_ON' => $this->Translate('On'),
-                    'CAPTION_OFF' => $this->Translate('Off'),
-                    'ICON_ON' => 'Power',
-                    'ICON_OFF' => 'Power'
-                ];
+        $presentation = ['PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A1-BE232940664B}']; // Schalter
+        if ($entityDomain === 'light') {
+            $presentation['ICON_TRUE'] = 'lightbulb';
         }
-        return ['PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}'];
+        return $presentation;
     }
 
     protected function CreateBinarySensorPresentationByDeviceClass(array $attributes): array
